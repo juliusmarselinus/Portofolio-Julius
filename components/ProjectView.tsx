@@ -88,7 +88,12 @@ export default function ProjectView({ slug }: { slug: string }) {
                 </div>
                 <div>
                   <div className="text-[9px] font-mono uppercase tracking-wider text-stone-400">PERAN & STATUS</div>
-                  <div className="text-xs font-bold text-[#254a87]">{project.role} <span className="text-stone-300 font-normal">·</span> <span className="text-emerald-700 font-semibold">Live</span></div>
+                  <div className="text-xs font-bold text-[#254a87]">
+                    {project.role} <span className="text-stone-300 font-normal">·</span>{' '}
+                    <span className={project.projectType === 'data' && !project.liveUrl ? 'text-[#0284c7] font-semibold' : 'text-emerald-700 font-semibold'}>
+                      {project.projectType === 'data' ? (project.liveUrl ? 'Streamlit Live' : 'Notebook') : 'Live'}
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -143,7 +148,9 @@ export default function ProjectView({ slug }: { slug: string }) {
                   </div>
                   <div className="min-w-0">
                     <div className="text-[9px] font-mono uppercase tracking-wider text-stone-400">STATUS</div>
-                    <div className="text-xs font-bold text-emerald-700 truncate">Live Production</div>
+                    <div className={`text-xs font-bold truncate ${project.projectType === 'data' && !project.liveUrl ? 'text-[#0284c7]' : 'text-emerald-700'}`}>
+                      {project.projectType === 'data' ? (project.liveUrl ? 'Streamlit Live' : 'ML & Data Research') : 'Live Production'}
+                    </div>
                   </div>
                 </div>
 
@@ -175,33 +182,37 @@ export default function ProjectView({ slug }: { slug: string }) {
             </div>
 
             {/* Quick Action Buttons */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#254a87] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-[#254a87]/20 transition-all hover:bg-[#1e3d70] hover:scale-105"
-              >
-                <span>Kunjungi Website Langsung</span>
-                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </a>
+            {(project.liveUrl || project.githubUrl) && (
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#254a87] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-[#254a87]/20 transition-all hover:bg-[#1e3d70] hover:scale-105"
+                  >
+                    <span>{project.projectType === 'data' ? 'Buka Aplikasi Streamlit' : 'Kunjungi Website Langsung'}</span>
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                )}
 
-              {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#ded7ca] bg-[#fffdfa] px-5 py-2.5 text-xs font-semibold text-stone-700 shadow-2xs transition-colors hover:bg-[#f6f2e8]"
-                >
-                  <span>Repository GitHub</span>
-                  <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </a>
-              )}
-            </div>
+                {project.githubUrl && (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#ded7ca] bg-[#fffdfa] px-5 py-2.5 text-xs font-semibold text-stone-700 shadow-2xs transition-colors hover:bg-[#f6f2e8]"
+                  >
+                    <span>Repository GitHub</span>
+                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -329,30 +340,34 @@ export default function ProjectView({ slug }: { slug: string }) {
                ===================================================================== */}
             <div className="lg:col-span-5 space-y-6">
 
-              {/* 1. Sertifikat & Prestasi (Khusus BridgeU Juara 2) */}
+              {/* 1. Sertifikat & Prestasi */}
               {project.certificateImage && (
                 <div className="rounded-3xl border-2 border-[#f4512a]/30 bg-gradient-to-br from-[#fffdfa] via-[#fef6f3] to-[#fef1ee] p-6 sm:p-7 shadow-sm">
                   <div className="flex items-center justify-between mb-3">
                     <div className="inline-flex items-center gap-1.5 rounded-full bg-[#fef1ee] border border-[#f4512a]/30 px-3 py-1">
                       <span className="h-2 w-2 rounded-full bg-[#f4512a]" />
                       <span className="text-[11px] font-bold text-[#f4512a] uppercase tracking-wider">
-                        JUARA 2 NASIONAL
+                        {project.certificateInfo?.badge ?? 'PENGHARGAAN'}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono text-stone-400">2026</span>
+                    <span className="text-[10px] font-mono text-stone-400">
+                      {project.certificateInfo?.year ?? project.year}
+                    </span>
                   </div>
 
                   <h3 className="text-lg font-bold text-[#1c1917] leading-snug">
-                    Software Development Competition
+                    {project.certificateInfo?.title ?? 'Sertifikat Penghargaan'}
                   </h3>
-                  <p className="mt-1 text-xs text-stone-600">
-                    INSPIRE 1.0 · Universitas Bunda Mulia
-                  </p>
+                  {project.certificateInfo?.event && (
+                    <p className="mt-1 text-xs text-stone-600">
+                      {project.certificateInfo.event}
+                    </p>
+                  )}
 
                   <div className="mt-4 rounded-2xl border border-[#f4512a]/20 overflow-hidden shadow-sm group">
                     <Image
                       src={project.certificateImage}
-                      alt="Sertifikat Juara 2 Julius Marselinus"
+                      alt={`Sertifikat ${project.certificateInfo?.title ?? project.shortTitle} - Julius Marselinus`}
                       width={700}
                       height={500}
                       className="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.03]"
@@ -362,12 +377,19 @@ export default function ProjectView({ slug }: { slug: string }) {
                   <div className="mt-3.5 space-y-1.5 text-[11px] text-stone-600">
                     <div className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#f4512a] shrink-0" />
-                      <span>Penerima: <strong className="text-stone-800">Julius Marselinus</strong></span>
+                      <span>
+                        Penerima:{' '}
+                        <strong className="text-stone-800">
+                          {project.certificateInfo?.recipient ?? 'Julius Marselinus'}
+                        </strong>
+                      </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-stone-300 shrink-0" />
-                      <span>Diverifikasi oleh SPMI Universitas Bunda Mulia</span>
-                    </div>
+                    {project.certificateInfo?.verifier && (
+                      <div className="flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-stone-300 shrink-0" />
+                        <span>{project.certificateInfo.verifier}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -438,31 +460,35 @@ export default function ProjectView({ slug }: { slug: string }) {
                 </div>
               )}
 
-              {/* 4. Action Card (Buka Web / GitHub) */}
+              {/* 4. Action Card (Buka Web / GitHub / Proyek Lain) */}
               <div className="rounded-3xl border border-[#254a87]/20 bg-gradient-to-br from-[#eaf0fa] to-[#fffdfa] p-6 shadow-sm">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#254a87] uppercase tracking-wider mb-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Live Deployment Aktif</span>
+                  <span className={`h-2 w-2 rounded-full ${project.projectType === 'data' ? 'bg-[#0284c7]' : 'bg-emerald-500 animate-pulse'}`} />
+                  <span>{project.projectType === 'data' ? (project.liveUrl ? 'Aplikasi Streamlit Aktif' : 'Eksperimen & Pemodelan Data') : 'Live Deployment Aktif'}</span>
                 </div>
                 <h4 className="text-base font-bold text-[#1c1917]">
-                  Coba Langsung {project.shortTitle}
+                  {project.liveUrl ? `Coba Langsung ${project.shortTitle}` : `Eksplorasi ${project.shortTitle}`}
                 </h4>
                 <p className="mt-1 text-xs text-stone-600 leading-relaxed">
-                  Buka aplikasi aktif di browser untuk melihat interaktivitas dan performanya secara real-time.
+                  {project.liveUrl
+                    ? 'Buka aplikasi aktif di browser untuk melihat interaktivitas dan performanya secara real-time.'
+                    : 'Proyek riset dan pemodelan berbasis Python Jupyter Notebook dengan evaluasi metrik terukur.'}
                 </p>
 
                 <div className="mt-4 flex flex-col gap-2">
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 rounded-xl bg-[#254a87] px-5 py-3 text-xs font-bold text-white shadow-md hover:bg-[#1e3d70] transition-colors"
-                  >
-                    <span>Buka Website {project.shortTitle}</span>
-                    <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                  </a>
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 rounded-xl bg-[#254a87] px-5 py-3 text-xs font-bold text-white shadow-md hover:bg-[#1e3d70] transition-colors"
+                    >
+                      <span>{project.projectType === 'data' ? `Buka Streamlit ${project.shortTitle}` : `Buka Website ${project.shortTitle}`}</span>
+                      <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                    </a>
+                  )}
 
                   {project.githubUrl && (
                     <a
@@ -476,6 +502,18 @@ export default function ProjectView({ slug }: { slug: string }) {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                       </svg>
                     </a>
+                  )}
+
+                  {!project.liveUrl && !project.githubUrl && (
+                    <TLink
+                      href={`/projects/${nextProject.slug}`}
+                      className="flex items-center justify-center gap-2 rounded-xl bg-[#254a87] px-5 py-3 text-xs font-bold text-white shadow-md hover:bg-[#1e3d70] transition-colors"
+                    >
+                      <span>Lihat Proyek Selanjutnya: {nextProject.shortTitle}</span>
+                      <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                    </TLink>
                   )}
                 </div>
               </div>

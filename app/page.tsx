@@ -1,16 +1,136 @@
 'use client'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useReveal } from '@/lib/useReveal'
 import { TLink } from '@/components/Transition'
 import Split from '@/components/Split'
 import Magnetic from '@/components/Magnetic'
 import ProjectMockup from '@/components/ProjectMockup'
 import AmbientBackground from '@/components/AmbientBackground'
-import { projectsData, STUDENT_INFO } from '@/lib/data'
+import { projectsData, STUDENT_INFO, ProjectData } from '@/lib/data'
+
+function ProjectCard({ project, index }: { project: ProjectData; index: number }) {
+  const isData = project.projectType === 'data'
+  return (
+    <div
+      className={`group relative flex flex-col justify-between rounded-[2rem] border border-[#e6e0d4] bg-[#fffdfa] p-6 sm:p-8 shadow-sm transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 ${
+        isData ? 'hover:border-[#0284c7]/35' : 'hover:border-[#254a87]/30'
+      }`}
+    >
+      <div>
+        {/* Top: Minimalist Browser / Notebook Mockup */}
+        <TLink href={`/projects/${project.slug}`} className="block">
+          <ProjectMockup project={project} size="sm" />
+        </TLink>
+
+        {/* Metadata Bar */}
+        <div className="mt-6 flex items-center justify-between border-b border-[#eee8dc] pb-3.5">
+          <span
+            className={`text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full ${
+              isData ? 'text-[#0284c7] bg-[#e0f2fe]' : 'text-[#254a87] bg-[#eaf0fa]'
+            }`}
+          >
+            {project.category}
+          </span>
+          <span className="font-mono text-xs text-stone-400">
+            0{index + 1} // {project.year}
+          </span>
+        </div>
+
+        {/* Title & Description */}
+        <div className="mt-4">
+          <TLink href={`/projects/${project.slug}`}>
+            <h3
+              className={`text-2xl font-bold tracking-tight text-[#1c1917] transition-colors leading-snug ${
+                isData ? 'group-hover:text-[#0284c7]' : 'group-hover:text-[#254a87]'
+              }`}
+            >
+              {project.title}
+            </h3>
+          </TLink>
+          <p className="mt-2.5 text-sm leading-relaxed text-stone-600 line-clamp-3">
+            {project.desc}
+          </p>
+        </div>
+
+        {/* Tech stack tags */}
+        <div className="mt-5 flex flex-wrap gap-1.5">
+          {project.stack.slice(0, 5).map((t) => (
+            <span
+              key={t}
+              className="rounded-lg bg-[#f4efe5] px-2.5 py-1 text-[11px] font-mono text-stone-700"
+            >
+              {t}
+            </span>
+          ))}
+          {project.stack.length > 5 && (
+            <span
+              className={`rounded-lg px-2 py-1 text-[11px] font-mono font-semibold ${
+                isData ? 'bg-[#e0f2fe] text-[#0284c7]' : 'bg-[#eaf0fa] text-[#254a87]'
+              }`}
+            >
+              +{project.stack.length - 5}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Footer with Actions */}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#eee8dc] pt-5">
+        <div className="max-w-[220px] sm:max-w-[260px]">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">
+            {isData ? 'Peneliti / Tim' : 'Tim Pengembang'}
+          </div>
+          <div className="text-xs font-bold text-[#1c1917] truncate" title={project.team}>
+            {project.team}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          {project.liveUrl && (
+            <Magnetic strength={0.25}>
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#254a87] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1e3d70]"
+                title={`Buka ${isData ? 'aplikasi Streamlit' : 'live website'} ${project.shortTitle}`}
+              >
+                <span>{isData ? 'Buka Streamlit' : 'Kunjungi Web'}</span>
+                <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </a>
+            </Magnetic>
+          )}
+
+          <Magnetic strength={0.2}>
+            <TLink
+              href={`/projects/${project.slug}`}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold shadow-2xs transition-colors ${
+                project.liveUrl
+                  ? 'border border-[#ded7ca] bg-[#fffdfa] text-stone-700 hover:border-[#cbc3b2] hover:bg-[#f7f3ea]'
+                  : 'bg-[#0284c7] text-white hover:bg-[#0369a1] font-bold'
+              }`}
+            >
+              <span>{project.liveUrl ? 'Detail' : 'Lihat Detail & Metrik'}</span>
+              <svg className={`h-3.5 w-3.5 ${project.liveUrl ? 'text-stone-400' : 'text-white/90'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
+              </svg>
+            </TLink>
+          </Magnetic>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export default function Home() {
   const root = useRef<HTMLElement>(null)
+  const [activeTrack, setActiveTrack] = useState<'all' | 'software' | 'data'>('all')
   useReveal(root)
+
+  const softwareProjects = projectsData.filter((p) => p.projectType === 'software')
+  const dataProjects = projectsData.filter((p) => p.projectType === 'data')
 
   return (
     <main ref={root} className="relative z-10 min-h-screen bg-[#f6f4ee] himsi-grid-bg">
@@ -112,9 +232,9 @@ export default function Home() {
                       Showcase Proyek
                     </div>
                     <div className="mt-1 text-2xl font-black text-[#254a87]">
-                      0{projectsData.length} Platform
+                      0{projectsData.length} Proyek
                     </div>
-                    <div className="mt-0.5 text-[11px] text-stone-500">Live Website Aktif</div>
+                    <div className="mt-0.5 text-[11px] text-stone-500">Software &amp; Data/AI</div>
                   </div>
 
                   <div className="rounded-2xl border border-[#eae4d7] bg-[#f9f7f1] p-4">
@@ -157,11 +277,12 @@ export default function Home() {
                       'MySQL',
                       'Supabase',
                       'PostgreSQL',
+                      'Python',
+                      'TensorFlow / Keras',
+                      'Scikit-Learn',
+                      'Pandas & Seaborn',
                       'Data Visualization',
-                      'Recharts',
-                      'Three.js',
-                      'Machine Learning',
-                      'Deep Learning',
+                      'Machine & Deep Learning',
                       'Data Modeling',
                     ].map((t) => (
                       <span
@@ -186,118 +307,112 @@ export default function Home() {
       </section>
 
       {/* =========================================================================
-          SELECTED PROJECTS SHOWCASE (2 CARDS PER ROW, ELEGANT & WIDE)
+          SELECTED PROJECTS SHOWCASE (SEPARATED: SOFTWARE/WEB & DATA/AI)
          ========================================================================= */}
       <section id="projects" className="relative px-6 py-24 md:px-12 lg:px-20">
         <div className="mx-auto max-w-6xl">
-          {/* Section Header */}
-          <div className="mb-14">
-            <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#254a87] bg-[#eaf0fa] px-3.5 py-1 rounded-full mb-3">
-              KARYA & PROYEK NYATA
-            </span>
-            <Split as="h2" className="text-3xl font-extrabold text-[#1c1917] sm:text-5xl">
-              Showcase Proyek & Sistem Digital
-            </Split>
-            <p className="mt-3 text-sm text-stone-600 max-w-2xl leading-relaxed">
-              Daftar proyek skala penuh di bawah ini dibangun berdasarkan kebutuhan riil dan telah ter-deploy aktif. Setiap proyek mengintegrasikan logika bisnis kompleks, pengelolaan database terstruktur, dan antarmuka interaktif. Kamu dapat membuka website proyek secara langsung melalui tombol <strong>Kunjungi Web</strong> atau mempelajari telaah teknisnya di menu <strong>Detail Studi Kasus</strong>.
-            </p>
+          {/* Section Header & Track Filter */}
+          <div className="mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#254a87] bg-[#eaf0fa] px-3.5 py-1 rounded-full mb-3">
+                KARYA &amp; PROYEK NYATA
+              </span>
+              <Split as="h2" className="text-3xl font-extrabold text-[#1c1917] sm:text-5xl">
+                Showcase Proyek Terpilih
+              </Split>
+              <p className="mt-3 text-sm text-stone-600 max-w-2xl leading-relaxed">
+                Dipisahkan berdasarkan dua fokus utama: pengembangan sistem <strong>Software &amp; Web</strong> yang ter-deploy aktif serta riset <strong>Data, Machine Learning &amp; Deep Learning</strong>.
+              </p>
+            </div>
+
+            {/* Filter Pills */}
+            <div className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#ded7ca] bg-[#fffdfa] p-1.5 shadow-2xs self-start lg:self-auto">
+              {[
+                { id: 'all' as const, label: `Semua (${projectsData.length})` },
+                { id: 'software' as const, label: `Software & Web (${softwareProjects.length})` },
+                { id: 'data' as const, label: `Data & AI (${dataProjects.length})` },
+              ].map((tab) => {
+                const isActive = activeTrack === tab.id
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTrack(tab.id)}
+                    className={`rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                      isActive
+                        ? tab.id === 'data'
+                          ? 'bg-[#0284c7] text-white shadow-xs'
+                          : 'bg-[#254a87] text-white shadow-xs'
+                        : 'text-stone-600 hover:bg-[#f4efe5] hover:text-[#1c1917]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
-          {/* Project Grid: Exactly 2 Wide Cards Per Row */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-            {projectsData.map((project, idx) => (
-              <div
-                key={project.slug}
-                className="reveal group relative flex flex-col justify-between rounded-[2rem] border border-[#e6e0d4] bg-[#fffdfa] p-6 sm:p-8 shadow-sm transition-all duration-300 hover:shadow-2xl hover:border-[#254a87]/30 hover:-translate-y-1"
-              >
-                <div>
-                  {/* Top: Minimalist Browser Mockup */}
-                  <TLink href={`/projects/${project.slug}`} className="block">
-                    <ProjectMockup project={project} size="sm" />
-                  </TLink>
-
-                  {/* Metadata Bar */}
-                  <div className="mt-6 flex items-center justify-between border-b border-[#eee8dc] pb-3.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#254a87] bg-[#eaf0fa] px-3.5 py-1 rounded-full">
-                      {project.category}
+          <div className="space-y-16">
+            {/* 1. SOFTWARE & WEB ENGINEERING */}
+            {(activeTrack === 'all' || activeTrack === 'software') && (
+              <div>
+                <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-[#e2dcd0] pb-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#eaf0fa] text-xs font-mono font-bold text-[#254a87]">
+                      01
                     </span>
-                    <span className="font-mono text-xs text-stone-400">
-                      0{idx + 1} // {project.year}
-                    </span>
-                  </div>
-
-                  {/* Title & Description */}
-                  <div className="mt-4">
-                    <TLink href={`/projects/${project.slug}`}>
-                      <h3 className="text-2xl font-bold tracking-tight text-[#1c1917] group-hover:text-[#254a87] transition-colors leading-snug">
-                        {project.title}
+                    <div>
+                      <h3 className="text-xl sm:text-2xl font-extrabold text-[#1c1917]">
+                        Software &amp; Web Engineering
                       </h3>
-                    </TLink>
-                    <p className="mt-2.5 text-sm leading-relaxed text-stone-600 line-clamp-3">
-                      {project.desc}
-                    </p>
-                  </div>
-
-                  {/* Tech stack tags */}
-                  <div className="mt-5 flex flex-wrap gap-1.5">
-                    {project.stack.slice(0, 5).map((t) => (
-                      <span
-                        key={t}
-                        className="rounded-lg bg-[#f4efe5] px-2.5 py-1 text-[11px] font-mono text-stone-700"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                    {project.stack.length > 5 && (
-                      <span className="rounded-lg bg-[#eaf0fa] px-2 py-1 text-[11px] font-mono text-[#254a87] font-semibold">
-                        +{project.stack.length - 5}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Footer with DUAL ACTIONS: Kunjungi Web & Studi Kasus */}
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#eee8dc] pt-5">
-                  <div className="max-w-[220px] sm:max-w-[260px]">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">Tim Pengembang</div>
-                    <div className="text-xs font-bold text-[#1c1917] truncate" title={project.team}>
-                      {project.team}
+                      <p className="text-xs text-stone-500">
+                        Sistem aplikasi full-stack, arsitektur database terstruktur, dan platform digital aktif.
+                      </p>
                     </div>
                   </div>
+                  <span className="rounded-full bg-[#eaf0fa] px-3 py-1 text-[11px] font-mono font-bold text-[#254a87]">
+                    0{softwareProjects.length} Platform
+                  </span>
+                </div>
 
-                  <div className="flex items-center gap-2.5">
-                    {/* Direct Live Website Link */}
-                    <Magnetic strength={0.25}>
-                      <a
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#254a87] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1e3d70]"
-                        title={`Buka live website ${project.shortTitle}`}
-                      >
-                        <span>Kunjungi Web</span>
-                        <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                        </svg>
-                      </a>
-                    </Magnetic>
-
-                    {/* Case Study Details Link */}
-                    <Magnetic strength={0.2}>
-                      <TLink
-                        href={`/projects/${project.slug}`}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#ded7ca] bg-[#fffdfa] px-3.5 py-2 text-xs font-semibold text-stone-700 shadow-2xs transition-colors hover:border-[#cbc3b2] hover:bg-[#f7f3ea]"
-                      >
-                        <span>Detail</span>
-                        <svg className="h-3.5 w-3.5 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
-                        </svg>
-                      </TLink>
-                    </Magnetic>
-                  </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+                  {softwareProjects.map((project, idx) => (
+                    <ProjectCard key={project.slug} project={project} index={idx} />
+                  ))}
                 </div>
               </div>
-            ))}
+            )}
+
+            {/* 2. DATA SCIENCE, ML & DEEP LEARNING */}
+            {(activeTrack === 'all' || activeTrack === 'data') && (
+              <div>
+                <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-[#e2dcd0] pb-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#e0f2fe] text-xs font-mono font-bold text-[#0284c7]">
+                      02
+                    </span>
+                    <div>
+                      <h3 className="text-xl sm:text-2xl font-extrabold text-[#1c1917]">
+                        Data Science, Machine Learning &amp; Deep Learning
+                      </h3>
+                      <p className="text-xs text-stone-500">
+                        Eksplorasi data, visualisasi statistik, pemodelan time-series, klasifikasi ML, dan audio deep learning.
+                      </p>
+                    </div>
+                  </div>
+                  <span className="rounded-full bg-[#e0f2fe] px-3 py-1 text-[11px] font-mono font-bold text-[#0284c7]">
+                    0{dataProjects.length} Riset &amp; Model
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+                  {dataProjects.map((project, idx) => (
+                    <ProjectCard key={project.slug} project={project} index={idx} />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

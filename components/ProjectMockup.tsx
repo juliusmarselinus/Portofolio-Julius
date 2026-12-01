@@ -11,10 +11,14 @@ export default function ProjectMockup({
 }) {
   const isLarge = size === 'lg'
 
+  const isData = project.projectType === 'data'
+
   // Extract clean domain from liveUrl or fallback
   const cleanDomain = project.liveUrl
     ? project.liveUrl.replace(/^https?:\/\//i, '').replace(/\/.*$/, '')
-    : `${project.slug}.com`
+    : isData
+      ? `${project.slug}.ipynb`
+      : `${project.slug}.com`
 
   return (
     <div
@@ -39,16 +43,28 @@ export default function ProjectMockup({
 
           {/* URL Pill */}
           <div className="flex items-center gap-1.5 rounded-full border border-[#ded7ca] bg-[#fffdfa] px-3 py-0.5 text-[10px] font-mono text-stone-600 shadow-2xs">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${isData ? 'bg-[#0284c7]' : 'bg-emerald-500 animate-pulse'}`} />
             <span className="truncate max-w-[160px] sm:max-w-[220px]">
               {cleanDomain}
             </span>
           </div>
 
-          {/* Live indicator */}
-          <span className="font-mono text-[9px] font-semibold text-emerald-700 bg-emerald-50/90 border border-emerald-200/60 px-2 py-0.5 rounded shrink-0">
-            LIVE
-          </span>
+          {/* Live / Notebook indicator */}
+          {isData ? (
+            project.liveUrl ? (
+              <span className="font-mono text-[9px] font-semibold text-emerald-700 bg-emerald-50/90 border border-emerald-200/60 px-2 py-0.5 rounded shrink-0">
+                STREAMLIT LIVE
+              </span>
+            ) : (
+              <span className="font-mono text-[9px] font-semibold text-[#254a87] bg-[#eaf0fa] border border-[#254a87]/20 px-2 py-0.5 rounded shrink-0">
+                ML / DATA
+              </span>
+            )
+          ) : (
+            <span className="font-mono text-[9px] font-semibold text-emerald-700 bg-emerald-50/90 border border-emerald-200/60 px-2 py-0.5 rounded shrink-0">
+              LIVE
+            </span>
+          )}
         </div>
 
         {/* Body: Screenshot (Full Uncropped Natural Height) or Styled UI Dashboard */}
